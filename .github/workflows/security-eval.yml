@@ -1,0 +1,74 @@
+﻿name: PromptSentinel CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: "0 2 * * 1"  # 每周一凌晨 2 点回归
+
+jobs:
+  security-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -e .
+          pip install pytest ruff
+
+      - name: Lint
+        run: ruff check src tests
+
+      - name: Unit tests
+        run: pytest tests/unit -v
+
+      - name: Rule-based evaluation
+        run: |
+          python -m promptsentinel evaluate --rules-only --format json
+
+      - name: CI gate (rules-only)
+        run: |
+          python -m promptsentinel ci-gate --rules-only --min-recall 0.70
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: reports/
+          if-no-files-found: ignore
+
+  # 可选：含 PIGuard 模型的完整评估（需 GPU / 较大 runner）
+  security-eval-ml:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ML dependencies
+        run: |
+          pip install -e .
+          pip install -r requirements-ml.txt
+          pip install pytest
+
+      - name: Full evaluation with PIGuard
+        run: |
+          python -m promptsentinel evaluate --format both
+        env:
+          HF_HOME: ${{ runner.temp }}/hf_cache
+
+      - name: CI gate (full)
+        run: python -m promptsentinel ci-gate
