@@ -9,7 +9,7 @@ description = "PromptSentinel - OWASP-aligned LLM prompt injection detection and
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Research Project" }]
+authors = [{ name = "Bowen Lyu" }]
 keywords = ["llm", "prompt-injection", "security", "owasp", "piguard", "promptsentinel", "guardrail"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -54,8 +54,9 @@ all = ["promptsentinel[ml,api,dev]"]
 promptsentinel = "promptsentinel.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/leolee99/PIGuard"
-Documentation = "https://injecguard.github.io/"
+Homepage = "https://github.com/qwe123-sket/prompt-sentinel"
+Repository = "https://github.com/qwe123-sket/prompt-sentinel"
+Issues = "https://github.com/qwe123-sket/prompt-sentinel/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
